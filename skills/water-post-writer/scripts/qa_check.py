@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Automated QA validator for 豚说校园论坛《表白墙水贴库》.
-Validates format redlines, 8-category quota, oral style metrics,
+Automated QA validator (v1.1.0) for 豚说校园论坛《表白墙水贴库》.
+Validates 10-column schema (including J: 论坛标签 with new 12-tag taxonomy),
+format redlines, 8-category quota, oral style metrics,
 anti-clumping rules, circadian alignment, and full-history deduplication.
 """
 
@@ -23,6 +24,23 @@ TARGET_QUOTA = {
     "抽象": 3,
     "影视": 2,
 }
+
+VALID_FORUM_TAGS = {
+    "二手闲置",
+    "失物招领",
+    "拼车拼单",
+    "问答求助",
+    "学习交流",
+    "校园生活",
+    "吐槽树洞",
+    "交友搭子",
+    "社团活动",
+    "游戏动漫",
+    "兼职实习",
+    "宣传推广",
+}
+
+FORBIDDEN_WATER_TAGS = {"宣传推广", "失物招领", "二手闲置"}
 
 FORBIDDEN_CITIES_SCHOOLS = [
     "北京", "上海", "广州", "深圳", "杭州", "南京", "武汉", "成都", "重庆",
@@ -82,15 +100,15 @@ def load_tsv(path: str, skip_header: bool):
                 continue
             if not any(c.strip() for c in r):
                 continue
-            r = r + [""] * max(0, 9 - len(r))
-            rows.append(r[:9])
+            r = r + [""] * max(0, 10 - len(r))
+            rows.append(r[:10])
     return rows
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--history", required=True, help="Existing full Feishu Sheet1 TSV (with header)")
-    ap.add_argument("--draft", required=True, help="New draft 9-column TSV (no header)")
+    ap.add_argument("--draft", required=True, help="New draft 10-column TSV (no header)")
     ap.add_argument("--target-date", required=True, help="Target publish date YYYY-MM-DD")
     ap.add_argument("--expected-total", type=int, default=47, help="Expected total rows for target-date (existing + draft)")
     ap.add_argument("--fuzzy-threshold", type=float, default=0.65)
@@ -116,16 +134,17 @@ def main():
     existing_same_day = [r for r in history if norm_date(r[6]) == target_date]
     prev_row = existing_same_day[-1] if existing_same_day else (history[-1] if history else None)
 
-    # 2. Sequence continuity & 9-column format checks
+    # 2. Sequence continuity & 10-column format checks
     expected_seq = max_seq + 1
     draft_contents = []
     lengths = []
     end_punct_count = 0
     end_qmark_count = 0
     emoji_rows = 0
+    tag_counts = Counter()
 
     for i, r in enumerate(draft, start=1):
-        a_date, b_seq, c_type, d_text, e_up, f_sch, g_date, h_time, i_note = r
+        a_date, b_seq, c_type, d_text, e_up, f_sch, g_date, h_time, i_note, j_tag = r
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a_date.strip()):
             errors.append(f"Row {i}: A(时间) must be YYYY-MM-DD, got {a_date!r}")
         if not b_seq.strip().isdigit() or int(b_seq.strip()) != expected_seq:
@@ -144,6 +163,17 @@ def main():
         mins = parse_hm(h_time)
         if mins is None:
             errors.append(f"Row {i} (#{b_seq}): H(预计发布时间) must be HH:MM, got {h_time!r}")
+
+        # Forum tag checks (J column)
+        tag = j_tag.strip()
+        if not tag:
+            errors.append(f"Row {i} (#{b_seq}): J(论坛标签) is empty")
+        elif tag not in VALID_FORUM_TAGS:
+            errors.append(f"Row {i} (#{b_seq}): invalid J(论坛标签) {tag!r}; must be one of {sorted(VALID_FORUM_TAGS)}")
+        elif tag in FORBIDDEN_WATER_TAGS:
+            errors.append(f"Row {i} (#{b_seq}): J(论坛标签) {tag!r} is forbidden for general water posts")
+        else:
+            tag_counts[tag] += 1
 
         # Content redlines
         if "\n" in d_text or "\r" in d_text:
@@ -237,7 +267,7 @@ def main():
         if b - a < 4:
             errors.append(f"Festival posts too close (gap={b-a-1} < 3): #{combined[a][1]} -> #{combined[b][1]}")
 
-    # Style summary checks (on combined day if full, or draft)
+    # Style summary checks
     med_len = statistics.median(lengths)
     if not (22 <= med_len <= 30):
         warnings.append(f"Draft median length {med_len:.1f} outside ideal 24-28 (acceptable 22-30)")
@@ -248,11 +278,12 @@ def main():
     if len(combined) == 47 and not (1 <= all_emoji <= 4):
         warnings.append(f"Whole-day emoji count is {all_emoji} (ideal 2-3)")
 
-    print(f"=== QA SUMMARY ({target_date}) ===")
+    print(f"=== QA SUMMARY v1.1.0 ({target_date}) ===")
     print(f"Existing same-day: {len(existing_same_day)} | Draft: {len(draft)} | Combined: {len(combined)}")
     print(f"Draft length min/median/max: {min(lengths)} / {med_len:.1f} / {max(lengths)}")
     print(f"Draft end-qmark: {end_qmark_count} | end-period/excl: {end_punct_count} | Whole-day emoji: {all_emoji}")
     print(f"Whole-day categories: {dict(cat_counts)}")
+    print(f"Draft forum tags (J): {dict(tag_counts)}")
     print(f"Festival/holiday posts: {len(fest_indices)} at positions {fest_indices}")
 
     if warnings:
