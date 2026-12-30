@@ -1,0 +1,6 @@
+{
+  "feishu_sheet_url": "https://<your-feishu-domain>/wiki/<sheet-wiki-token>",
+  "daily_quota": 47,
+  "start_time": "08:30",
+  "interval_minutes": 20
+}

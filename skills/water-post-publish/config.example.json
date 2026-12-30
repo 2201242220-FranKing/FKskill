@@ -1,0 +1,16 @@
+{
+  "feishu_sheet_url": "https://<your-feishu-domain>/wiki/<sheet-wiki-token>",
+  "admin_water_task_url": "https://<your-admin-domain>/#/circle/waterTask",
+  "admin_dynamic_list_url": "https://<your-admin-domain>/#/circle/dynamicList",
+  "target_circle_count": 26,
+  "excluded_circles": [
+    {
+      "name": "<excluded-circle-name>",
+      "id": "<excluded-circle-id>"
+    }
+  ],
+  "sample_circle_id": "<sample-circle-id>",
+  "interval_minutes": 20,
+  "is_top": 0,
+  "weekdays": "1,2,3,4,5,6,7"
+}

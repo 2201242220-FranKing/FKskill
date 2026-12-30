@@ -1,7 +1,7 @@
 ---
 title: FKskill
 created: 2026-10-29
-updated: 2026-11-11
+updated: 2026-12-30
 ---
 
 # FKskill
@@ -20,6 +20,8 @@ updated: 2026-11-11
 | [短视频拆解复刻教练](skills/douyin-video-breakdown/SKILL.md) | 拆解单条短视频并整理分析报告与复刻 SOP |
 | [知识库自进化管家](skills/knowledge-base-evolver/SKILL.md) | 整理 Markdown / Obsidian 知识库及索引结构 |
 | [豚说论坛查询与微信成文](skills/tuntun-forum/SKILL.md) | 匿名只读查 4 校校友圈最新帖、热帖、关键词、详情、对比、日报与 CSV 导出，并把帖子写成微信 / 公众号稿 |
+| [校园论坛水贴投放与回填](skills/water-post-publish/SKILL.md) | 登录态体检、论坛动态与历史池双查重、26 校定时任务建启与飞书上传日期回填 |
+| [校园论坛水贴撰写与质检](skills/water-post-writer/SKILL.md) | 滚动水位补齐、8 大配比真人感写稿、反扎堆三铁律与 Python 自动质检脚本落表 |
 
 `skills/fkskill/` 是总览路由入口（需求 → 子技能），本身不实现具体能力。需要自动分发时一并安装；只装单个子技能也能独立触发。新增技能时同步维护 `fkskill/SKILL.md` 的路由表与本清单。
 
@@ -72,7 +74,7 @@ GitHub 网页不支持只下载子目录，安装器提供 `--fetch`：通过 Gi
     ├── xiaohongshu-launch-coach/      # 小红书账号策略
     ├── douyin-video-breakdown/        # 短视频拆解
     ├── knowledge-base-evolver/        # Markdown / Obsidian 知识库整理
-    └── tuntun-forum/                  # 豚说论坛只读查询与微信成文
+    ├── tuntun-forum/                  # 豚说论坛只读查询与微信成文
         ├── SKILL.md
         ├── LICENSE                    # MIT
         ├── config.example.json        # 公开只读参数（域名与 4 校 circleId）
